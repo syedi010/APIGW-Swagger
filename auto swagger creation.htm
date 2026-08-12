@@ -1,0 +1,3211 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>JSON to Swagger YAML Generator</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f3f4f6;
+            color: #1f2937;
+        }
+
+        .header {
+            background: #172554;
+            color: white;
+            padding: 20px 30px;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+
+        .header p {
+            margin: 6px 0 0;
+            font-size: 13px;
+            opacity: 0.85;
+        }
+
+        .container {
+            max-width: 1500px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .card h2 {
+            margin-top: 0;
+            font-size: 18px;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 10px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+            padding: 10px;
+            font-size: 13px;
+            font-family: Consolas, monospace;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 150px;
+        }
+
+        .json-area {
+            min-height: 320px;
+        }
+
+        .small-area {
+            min-height: 120px;
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: #2563eb;
+        }
+
+        .button-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        button {
+            border: none;
+            border-radius: 5px;
+            padding: 11px 18px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        .primary {
+            background: #2563eb;
+            color: white;
+        }
+
+        .success {
+            background: #16a34a;
+            color: white;
+        }
+
+        .secondary {
+            background: #64748b;
+            color: white;
+        }
+
+        .danger {
+            background: #dc2626;
+            color: white;
+        }
+
+        .response-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .response-box {
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            padding: 15px;
+        }
+
+        .response-box h3 {
+            margin-top: 0;
+            font-size: 15px;
+        }
+
+        .success-title {
+            color: #15803d;
+        }
+
+        .functional-title {
+            color: #b45309;
+        }
+
+        .technical-title {
+            color: #dc2626;
+        }
+
+        .help {
+            background: #eff6ff;
+            border-left: 4px solid #2563eb;
+            padding: 12px;
+            font-size: 13px;
+            margin-bottom: 15px;
+        }
+
+        .warning {
+            background: #fff7ed;
+            border-left: 4px solid #f97316;
+            padding: 12px;
+            font-size: 13px;
+            margin-top: 10px;
+        }
+
+        .status {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 5px;
+            display: none;
+        }
+
+        .status.success-message {
+            display: block;
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status.error-message {
+            display: block;
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        #yamlOutput {
+            min-height: 650px;
+            background: #111827;
+            color: #e5e7eb;
+            font-family: Consolas, monospace;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .section-note {
+            color: #64748b;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .checkbox-row input {
+            width: auto;
+        }
+
+        @media (max-width: 900px) {
+
+            .grid,
+            .grid-4,
+            .response-grid {
+                grid-template-columns: 1fr;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<div class="header">
+
+    <h1>JSON → Swagger / OpenAPI YAML Generator</h1>
+
+    <p>
+        Generate OpenAPI 3.0 YAML from JSON request and response samples.
+    </p>
+
+</div>
+
+
+<div class="container">
+
+
+    <!-- =====================================================
+         API INFORMATION
+         ===================================================== -->
+
+    <div class="card">
+
+        <h2>1. API Information</h2>
+
+        <div class="grid-4">
+
+            <div>
+
+                <label>API Title</label>
+
+                <input id="apiTitle"
+                       value="Sample API">
+
+            </div>
+
+
+            <div>
+
+                <label>API Version</label>
+
+                <input id="apiVersion"
+                       value="1.0.0">
+
+            </div>
+
+
+            <div>
+
+                <label>HTTP Method</label>
+
+                <select id="httpMethod">
+
+                    <option value="post">POST</option>
+                    <option value="get">GET</option>
+                    <option value="put">PUT</option>
+                    <option value="patch">PATCH</option>
+                    <option value="delete">DELETE</option>
+
+                </select>
+
+            </div>
+
+
+            <div>
+
+                <label>API Path</label>
+
+                <input id="apiPath"
+                       value="/api/v1/sample">
+
+            </div>
+
+        </div>
+
+
+        <br>
+
+
+        <div class="grid">
+
+            <div>
+
+                <label>Summary</label>
+
+                <input id="apiSummary"
+                       value="Sample API">
+
+            </div>
+
+
+            <div>
+
+                <label>Description</label>
+
+                <input id="apiDescription"
+                       value="API generated from JSON">
+
+            </div>
+
+        </div>
+
+
+        <br>
+
+
+        <div class="grid">
+
+            <div>
+
+                <label>Request Content-Type</label>
+
+                <input id="requestContentType"
+                       value="application/json">
+
+            </div>
+
+
+            <div>
+
+                <label>Response Content-Type</label>
+
+                <input id="responseContentType"
+                       value="application/json">
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         HEADERS
+         ===================================================== -->
+
+    <div class="card">
+
+        <h2>2. Headers / Parameters</h2>
+
+        <div class="help">
+
+            Enter headers as JSON. You can specify whether each header
+            is mandatory or optional.
+
+        </div>
+
+
+        <label>Headers</label>
+
+        <textarea id="headersJson"
+                  class="small-area"
+                  placeholder='Optional. Example:
+[
+  {
+    "name": "Authorization",
+    "required": true,
+    "description": "Bearer access token",
+    "example": "Bearer eyJhbGciOi..."
+  },
+  {
+    "name": "x-api-key",
+    "required": true,
+    "description": "API subscription key",
+    "example": "abc123"
+  },
+  {
+    "name": "x-correlation-id",
+    "required": false,
+    "description": "Unique request correlation ID",
+    "example": "CORR123456"
+  }
+]'></textarea>
+
+
+        <br><br>
+
+
+        <div class="help">
+
+            Optional query/path parameters can also be added here.
+            Use <b>in</b> as <b>query</b> or <b>path</b>.
+
+        </div>
+
+
+        <label>Query / Path Parameters</label>
+
+        <textarea id="parametersJson"
+                  class="small-area"
+                  placeholder='Optional. Example:
+[
+  {
+    "name": "customerId",
+    "in": "query",
+    "required": true,
+    "description": "Customer identifier",
+    "example": "CUST001",
+    "type": "string"
+  }
+]'></textarea>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         REQUEST
+         ===================================================== -->
+
+    <div class="card">
+
+        <h2>3. Request JSON</h2>
+
+        <div class="help">
+
+            Paste request JSON here. Nested objects and arrays are
+            automatically converted into OpenAPI schemas.
+
+        </div>
+
+
+        <textarea id="requestJson"
+                  class="json-area">{
+  "customerId": "CUST001",
+  "accountNumber": "1234567890",
+  "amount": 10000,
+  "currency": "INR",
+  "customer": {
+    "name": "John Doe",
+    "mobile": "9876543210",
+    "address": {
+      "city": "Mumbai",
+      "pincode": "400001"
+    }
+  },
+  "transactions": [
+    {
+      "transactionId": "TXN001",
+      "amount": 5000,
+      "status": "SUCCESS"
+    }
+  ]
+}</textarea>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         MANDATORY / NULLABLE
+         ===================================================== -->
+
+    <div class="card">
+
+        <h2>4. Request Field Rules</h2>
+
+        <div class="help">
+
+            <b>Mandatory fields:</b> Enter one field path per line.
+            <br><br>
+
+            Examples:
+            <br>
+            customerId
+            <br>
+            customer.name
+            <br>
+            customer.address.pincode
+            <br>
+            transactions[].transactionId
+
+            <br><br>
+
+            <b>Nullable fields:</b> Enter fields which are allowed
+            to contain null.
+
+        </div>
+
+
+        <div class="grid">
+
+            <div>
+
+                <label>
+                    Mandatory Request Fields
+                </label>
+
+                <textarea id="mandatoryFields"
+                          class="small-area"
+                          placeholder="Example:
+customerId
+accountNumber
+amount
+currency
+customer
+customer.name
+customer.mobile
+customer.address
+customer.address.city
+transactions"></textarea>
+
+                <div class="section-note">
+                    One field path per line.
+                </div>
+
+            </div>
+
+
+            <div>
+
+                <label>
+                    Nullable Request Fields
+                </label>
+
+                <textarea id="nullableFields"
+                          class="small-area"
+                          placeholder="Example:
+customer.address.pincode
+transactions[].status"></textarea>
+
+                <div class="section-note">
+                    One field path per line.
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="warning">
+
+            A field can be both <b>mandatory</b> and <b>nullable</b>.
+            This means the field must be present, but its value may
+            be <code>null</code>.
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         RESPONSE
+         ===================================================== -->
+
+    <div class="card">
+
+        <h2>5. Response JSON</h2>
+
+        <div class="response-grid">
+
+
+            <!-- SUCCESS -->
+
+            <div class="response-box">
+
+                <h3 class="success-title">
+                    Response Success
+                </h3>
+
+
+                <label>HTTP Status Code</label>
+
+                <input id="successStatus"
+                       value="200">
+
+
+                <br><br>
+
+
+                <label>Description</label>
+
+                <input id="successDescription"
+                       value="Request processed successfully">
+
+
+                <br><br>
+
+
+                <label>JSON</label>
+
+                <textarea id="successJson">{
+  "status": "SUCCESS",
+  "message": "Request processed successfully",
+  "transactionId": "TXN123456",
+  "data": {
+    "customerName": "John Doe",
+    "balance": 50000.50
+  }
+}</textarea>
+
+
+                <br><br>
+
+
+                <label>Mandatory Fields</label>
+
+                <textarea id="successMandatory"
+                          class="small-area"
+                          placeholder="status
+message
+transactionId
+data
+data.customerName
+data.balance"></textarea>
+
+
+                <br>
+
+
+                <label>Nullable Fields</label>
+
+                <textarea id="successNullable"
+                          class="small-area"></textarea>
+
+            </div>
+
+
+
+            <!-- FUNCTIONAL -->
+
+            <div class="response-box">
+
+                <h3 class="functional-title">
+                    Response Functional Error
+                </h3>
+
+
+                <label>HTTP Status Code</label>
+
+                <input id="functionalStatus"
+                       value="400">
+
+
+                <br><br>
+
+
+                <label>Description</label>
+
+                <input id="functionalDescription"
+                       value="Functional validation error">
+
+
+                <br><br>
+
+
+                <label>JSON</label>
+
+                <textarea id="functionalJson"
+                          placeholder='{
+  "status": "FAILED",
+  "errorCode": "INVALID_CUSTOMER",
+  "message": "Customer details are invalid"
+}'></textarea>
+
+
+                <br><br>
+
+
+                <label>Mandatory Fields</label>
+
+                <textarea id="functionalMandatory"
+                          class="small-area"
+                          placeholder="status
+errorCode
+message"></textarea>
+
+
+                <br>
+
+
+                <label>Nullable Fields</label>
+
+                <textarea id="functionalNullable"
+                          class="small-area"
+                          placeholder="message"></textarea>
+
+            </div>
+
+
+
+            <!-- TECHNICAL -->
+
+            <div class="response-box">
+
+                <h3 class="technical-title">
+                    Response Technical Error
+                </h3>
+
+
+                <label>HTTP Status Code</label>
+
+                <input id="technicalStatus"
+                       value="500">
+
+
+                <br><br>
+
+
+                <label>Description</label>
+
+                <input id="technicalDescription"
+                       value="Internal technical error">
+
+
+                <br><br>
+
+
+                <label>Response Type</label>
+
+                <select id="technicalResponseType"
+                        onchange="toggleTechnicalResponse()">
+
+                    <option value="json">JSON</option>
+                    <option value="text">Plain Text</option>
+
+                </select>
+
+
+                <br><br>
+
+
+                <!-- TECHNICAL JSON -->
+
+                <div id="technicalJsonSection">
+
+                    <label>JSON</label>
+
+                    <textarea id="technicalJson"
+                              placeholder='{
+  "status": "FAILED",
+  "errorCode": "INTERNAL_ERROR",
+  "message": "Internal Server Error",
+  "correlationId": "CORR123456"
+}'></textarea>
+
+
+                    <br><br>
+
+
+                    <label>Mandatory Fields</label>
+
+                    <textarea id="technicalMandatory"
+                              class="small-area"
+                              placeholder="status
+errorCode
+message
+correlationId"></textarea>
+
+
+                    <br>
+
+
+                    <label>Nullable Fields</label>
+
+                    <textarea id="technicalNullable"
+                              class="small-area"
+                              placeholder="Nullable Fields"></textarea>
+
+                </div>
+
+
+                <!-- TECHNICAL TEXT -->
+
+                <div id="technicalTextSection"
+                     style="display:none;">
+
+                    <label>Text Response</label>
+
+                    <textarea id="technicalText"
+                              class="small-area"
+                              placeholder="Internal Server Error"></textarea>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         OPTIONS
+         ===================================================== -->
+
+    <div class="card">
+
+        <h2>6. Generation Options</h2>
+
+
+        <div class="checkbox-row">
+
+            <input type="checkbox"
+                   id="includeExample"
+                   checked>
+
+            <label for="includeExample">
+                Include examples
+            </label>
+
+        </div>
+
+
+        <div class="checkbox-row">
+
+            <input type="checkbox"
+                   id="includeDescriptions"
+                   checked>
+
+            <label for="includeDescriptions">
+                Generate descriptions automatically
+            </label>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         ACTIONS
+         ===================================================== -->
+
+    <div class="card">
+
+        <h2>7. Generate Swagger</h2>
+
+
+        <div class="button-row">
+
+            <button class="primary"
+                    onclick="generateSwagger()">
+
+                Generate Swagger YAML
+
+            </button>
+
+
+            <button class="success"
+                    onclick="downloadYaml()">
+
+                Download YAML
+
+            </button>
+
+
+            <button class="secondary"
+                    onclick="copyYaml()">
+
+                Copy YAML
+
+            </button>
+
+
+            <button class="danger"
+                    onclick="clearAll()">
+
+                Clear
+
+            </button>
+
+        </div>
+
+
+        <div id="status"
+             class="status">
+        </div>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         OUTPUT
+         ===================================================== -->
+
+    <div class="card">
+
+        <h2>8. Generated Swagger YAML</h2>
+
+        <textarea id="yamlOutput"
+                  readonly></textarea>
+
+    </div>
+
+
+</div>
+
+
+
+<script>
+
+
+/* =========================================================
+   GLOBAL
+   ========================================================= */
+
+let generatedYaml = "";
+
+
+
+/* =========================================================
+   PARSE JSON
+   ========================================================= */
+
+function parseJson(text, name) {
+
+    if (!text || !text.trim()) {
+
+        throw new Error(
+            name + " JSON is empty."
+        );
+
+    }
+
+    try {
+
+        return JSON.parse(text);
+
+    } catch (error) {
+
+        throw new Error(
+            name +
+            " JSON is invalid: " +
+            error.message
+        );
+
+    }
+
+}
+
+
+
+/* =========================================================
+   READ FIELD LIST
+   ========================================================= */
+
+function readFieldList(id) {
+
+    const element =
+        document.getElementById(id);
+
+    if (!element) {
+        return new Set();
+    }
+
+    const value = element.value;
+
+    if (!value.trim()) {
+
+        return new Set();
+
+    }
+
+    return new Set(
+
+        value
+            .split(/\r?\n/)
+            .map(x => x.trim())
+            .filter(x => x.length > 0)
+            .map(normalizePath)
+
+    );
+
+}
+
+
+
+/* =========================================================
+   NORMALIZE PATH
+   ========================================================= */
+
+function normalizePath(path) {
+
+    return path
+        .trim()
+        .replace(/\[\d+\]/g, "[]")
+        .replace(/\.\./g, ".")
+        .replace(/^\./, "")
+        .replace(/\.$/, "");
+
+}
+
+
+
+/* =========================================================
+   CHECK PATH
+   ========================================================= */
+
+function pathMatches(
+    configuredPath,
+    actualPath
+) {
+
+    const a =
+        normalizePath(configuredPath);
+
+    const b =
+        normalizePath(actualPath);
+
+
+    if (a === b) {
+
+        return true;
+
+    }
+
+
+    /*
+       Allow transactions[].id
+       to match transactions.0.id
+    */
+
+    const regex =
+        "^" +
+        a
+            .replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+            .replace(/\\\[\\\]/g, "\\[\\d+\\]") +
+        "$";
+
+
+    try {
+
+        return new RegExp(regex).test(
+            b
+        );
+
+    } catch (e) {
+
+        return false;
+
+    }
+
+}
+
+
+
+/* =========================================================
+   IS PATH REQUIRED
+   ========================================================= */
+
+function isMandatory(
+    mandatorySet,
+    path
+) {
+
+    for (const configured of mandatorySet) {
+
+        if (
+            pathMatches(
+                configured,
+                path
+            )
+        ) {
+
+            return true;
+
+        }
+
+    }
+
+    return false;
+
+}
+
+
+
+/* =========================================================
+   HTTP STATUS VALIDATION
+   ========================================================= */
+
+function validateHttpStatusCode(
+    statusCode,
+    responseName
+) {
+
+    const code =
+        String(statusCode).trim();
+
+
+    if (
+        code.toLowerCase() === "default"
+    ) {
+
+        return;
+
+    }
+
+
+    if (
+        /^[1-5]XX$/i.test(code)
+    ) {
+
+        return;
+
+    }
+
+
+    if (
+        !/^\d{3}$/.test(code)
+    ) {
+
+        throw new Error(
+            responseName +
+            " HTTP status code '" +
+            code +
+            "' is invalid. " +
+            "Use a valid 3-digit HTTP status code."
+        );
+
+    }
+
+
+    const numericCode =
+        Number(code);
+
+
+    if (
+        numericCode < 100 ||
+        numericCode > 599
+    ) {
+
+        throw new Error(
+            responseName +
+            " HTTP status code '" +
+            code +
+            "' is invalid. " +
+            "Valid HTTP status codes are between 100 and 599."
+        );
+
+    }
+
+}
+
+
+
+/* =========================================================
+   IS PATH NULLABLE
+   ========================================================= */
+
+function isNullable(
+    nullableSet,
+    path,
+    value
+) {
+
+    for (const configured of nullableSet) {
+
+        if (
+            pathMatches(
+                configured,
+                path
+            )
+        ) {
+
+            return true;
+
+        }
+
+    }
+
+    return false;
+
+}
+
+
+
+/* =========================================================
+   FORMAT
+   ========================================================= */
+
+function getFormat(value) {
+
+    if (typeof value !== "string") {
+
+        return null;
+
+    }
+
+
+    if (
+        /^\d{4}-\d{2}-\d{2}$/.test(value)
+    ) {
+
+        return "date";
+
+    }
+
+
+    if (
+        /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/
+            .test(value)
+    ) {
+
+        return "date-time";
+
+    }
+
+
+    if (
+        /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
+    ) {
+
+        return "email";
+
+    }
+
+
+    return null;
+
+}
+
+
+
+/* =========================================================
+   DESCRIPTION
+   ========================================================= */
+
+function generateDescription(name) {
+
+    const readable =
+        name
+            .replace(/([A-Z])/g, " $1")
+            .replace(/[_-]/g, " ")
+            .trim()
+            .toLowerCase();
+
+
+    return "Field containing " +
+        readable +
+        ".";
+
+}
+
+
+
+/* =========================================================
+   JSON → SCHEMA
+   ========================================================= */
+
+function jsonToSchema(
+    value,
+    path,
+    mandatorySet,
+    nullableSet
+) {
+
+    const schema = {};
+
+
+    /* NULL */
+
+    if (value === null) {
+
+        schema.type = "string";
+
+        if (
+            isNullable(
+                nullableSet,
+                path,
+                value
+            )
+        ) {
+
+            schema.nullable = true;
+
+        }
+
+        return schema;
+
+    }
+
+
+    /* ARRAY */
+
+    if (Array.isArray(value)) {
+
+        schema.type = "array";
+
+
+        if (value.length === 0) {
+
+            schema.items = {};
+
+        } else {
+
+            const itemPath =
+                path + "[]";
+
+
+            schema.items =
+                jsonToSchema(
+                    value[0],
+                    itemPath,
+                    mandatorySet,
+                    nullableSet
+                );
+
+        }
+
+
+        if (
+            isNullable(
+                nullableSet,
+                path,
+                value
+            )
+        ) {
+
+            schema.nullable = true;
+
+        }
+
+
+        return schema;
+
+    }
+
+
+    /* OBJECT */
+
+    if (
+        typeof value === "object" &&
+        value !== null
+    ) {
+
+        schema.type = "object";
+
+        schema.properties = {};
+
+        const required = [];
+
+
+        Object.keys(value).forEach(key => {
+
+            const childPath =
+                path
+                    ? path + "." + key
+                    : key;
+
+
+            const childValue =
+                value[key];
+
+
+            const childSchema =
+                jsonToSchema(
+                    childValue,
+                    childPath,
+                    mandatorySet,
+                    nullableSet
+                );
+
+
+            if (
+                document.getElementById(
+                    "includeDescriptions"
+                ).checked
+            ) {
+
+                childSchema.description =
+                    generateDescription(key);
+
+            }
+
+
+            schema.properties[key] =
+                childSchema;
+
+
+            if (
+                isMandatory(
+                    mandatorySet,
+                    childPath
+                )
+            ) {
+
+                required.push(key);
+
+            }
+
+        });
+
+
+        if (required.length > 0) {
+
+            schema.required =
+                required;
+
+        }
+
+
+        if (
+            isNullable(
+                nullableSet,
+                path,
+                value
+            )
+        ) {
+
+            schema.nullable = true;
+
+        }
+
+
+        return schema;
+
+    }
+
+
+    /* BOOLEAN */
+
+    if (
+        typeof value === "boolean"
+    ) {
+
+        schema.type = "boolean";
+
+    }
+
+
+    /* NUMBER */
+
+    else if (
+        typeof value === "number"
+    ) {
+
+        if (
+            Number.isInteger(value)
+        ) {
+
+            schema.type = "integer";
+
+            schema.format = "int64";
+
+        } else {
+
+            schema.type = "number";
+
+            schema.format = "double";
+
+        }
+
+    }
+
+
+    /* STRING */
+
+    else {
+
+        schema.type = "string";
+
+        const format =
+            getFormat(value);
+
+
+        if (format) {
+
+            schema.format =
+                format;
+
+        }
+
+    }
+
+
+    if (
+        isNullable(
+            nullableSet,
+            path,
+            value
+        )
+    ) {
+
+        schema.nullable = true;
+
+    }
+
+
+    return schema;
+
+}
+
+
+
+/* =========================================================
+   ADD ROOT EXAMPLE
+   ========================================================= */
+
+function addExample(
+    schema,
+    value
+) {
+
+    if (
+        document.getElementById(
+            "includeExample"
+        ).checked
+    ) {
+
+        schema.example =
+            value;
+
+    }
+
+}
+
+
+
+/* =========================================================
+   BUILD SCHEMA
+   ========================================================= */
+
+function buildSchema(
+    json,
+    mandatoryId,
+    nullableId
+) {
+
+    const mandatorySet =
+        readFieldList(
+            mandatoryId
+        );
+
+
+    const nullableSet =
+        readFieldList(
+            nullableId
+        );
+
+
+    const schema =
+        jsonToSchema(
+            json,
+            "",
+            mandatorySet,
+            nullableSet
+        );
+
+
+    addExample(
+        schema,
+        json
+    );
+
+
+    return schema;
+
+}
+
+
+
+/* =========================================================
+   HEADERS
+   ========================================================= */
+
+function buildHeaders() {
+
+    const text =
+        document.getElementById(
+            "headersJson"
+        ).value.trim();
+
+
+    if (!text) {
+
+        return {
+            parameters: [],
+            securitySchemes: {},
+            security: []
+        };
+
+    }
+
+
+    let headers;
+
+
+    try {
+
+        headers =
+            JSON.parse(text);
+
+    } catch (error) {
+
+        throw new Error(
+            "Headers JSON is invalid: " +
+            error.message
+        );
+
+    }
+
+
+    if (!Array.isArray(headers)) {
+
+        throw new Error(
+            "Headers must be a JSON array."
+        );
+
+    }
+
+
+    const parameters = [];
+
+    const securitySchemes = {};
+
+    const securityRequirements = [];
+
+
+    headers.forEach(header => {
+
+        if (
+            !header ||
+            !header.name ||
+            !header.name.trim()
+        ) {
+
+            return;
+
+        }
+
+
+        const name =
+            header.name.trim();
+
+
+        const lowerName =
+            name.toLowerCase();
+
+
+        /* AUTHORIZATION */
+
+        if (
+            lowerName === "authorization" &&
+            header.authType
+        ) {
+
+            const authType =
+                header.authType.toLowerCase();
+
+
+            if (authType === "bearer") {
+
+                securitySchemes.BearerAuth = {
+
+                    type: "http",
+
+                    scheme: "bearer",
+
+                    bearerFormat:
+                        header.bearerFormat || "JWT"
+
+                };
+
+
+                securityRequirements.push({
+
+                    BearerAuth: []
+
+                });
+
+
+                return;
+
+            }
+
+
+            if (authType === "basic") {
+
+                securitySchemes.BasicAuth = {
+
+                    type: "http",
+
+                    scheme: "basic"
+
+                };
+
+
+                securityRequirements.push({
+
+                    BasicAuth: []
+
+                });
+
+
+                return;
+
+            }
+
+        }
+
+
+        /* API KEY */
+
+        if (
+            lowerName === "x-api-key" &&
+            header.authType === "apiKey"
+        ) {
+
+            const schemeName =
+                header.schemeName ||
+                "ApiKeyAuth";
+
+
+            securitySchemes[schemeName] = {
+
+                type: "apiKey",
+
+                in: "header",
+
+                name: name
+
+            };
+
+
+            securityRequirements.push({
+
+                [schemeName]: []
+
+            });
+
+
+            return;
+
+        }
+
+
+        /* NORMAL HEADER */
+
+        parameters.push({
+
+            name: name,
+
+            in: "header",
+
+            required:
+                header.required === true,
+
+            description:
+                header.description || "",
+
+            schema: {
+
+                type:
+                    header.type || "string"
+
+            },
+
+            ...(header.example !== undefined
+                ? {
+                    example:
+                        header.example
+                }
+                : {})
+
+        });
+
+    });
+
+
+    return {
+
+        parameters:
+            parameters,
+
+        securitySchemes:
+            securitySchemes,
+
+        security:
+            securityRequirements
+
+    };
+
+}
+
+
+
+/* =========================================================
+   QUERY / PATH PARAMETERS
+   ========================================================= */
+
+function buildParameters() {
+
+    const text =
+        document.getElementById(
+            "parametersJson"
+        ).value.trim();
+
+
+    if (!text) {
+
+        return [];
+
+    }
+
+
+    const parameters =
+        parseJson(
+            text,
+            "Parameters"
+        );
+
+
+    if (!Array.isArray(parameters)) {
+
+        throw new Error(
+            "Parameters must be a JSON array."
+        );
+
+    }
+
+
+    return parameters.map(parameter => {
+
+        if (!parameter.name) {
+
+            throw new Error(
+                "Parameter name is required."
+            );
+
+        }
+
+
+        const allowed =
+            [
+                "query",
+                "path",
+                "cookie"
+            ];
+
+
+        const parameterIn =
+            parameter.in || "query";
+
+
+        if (
+            !allowed.includes(
+                parameterIn
+            )
+        ) {
+
+            throw new Error(
+                "Parameter 'in' must be query, path or cookie."
+            );
+
+        }
+
+
+        const required =
+            parameterIn === "path"
+                ? true
+                : parameter.required === true;
+
+
+        const result = {
+
+            name:
+                parameter.name,
+
+            in:
+                parameterIn,
+
+            required:
+                required,
+
+            description:
+                parameter.description || "",
+
+            schema: {
+
+                type:
+                    parameter.type || "string"
+
+            }
+
+        };
+
+
+        if (
+            parameter.format
+        ) {
+
+            result.schema.format =
+                parameter.format;
+
+        }
+
+
+        if (
+            parameter.example !== undefined
+        ) {
+
+            result.example =
+                parameter.example;
+
+        }
+
+
+        return result;
+
+    });
+
+}
+
+
+
+/* =========================================================
+   TOGGLE TECHNICAL RESPONSE
+   ========================================================= */
+
+function toggleTechnicalResponse() {
+
+    const type =
+        document.getElementById(
+            "technicalResponseType"
+        ).value;
+
+
+    const jsonSection =
+        document.getElementById(
+            "technicalJsonSection"
+        );
+
+
+    const textSection =
+        document.getElementById(
+            "technicalTextSection"
+        );
+
+
+    if (type === "text") {
+
+        jsonSection.style.display =
+            "none";
+
+        textSection.style.display =
+            "block";
+
+    } else {
+
+        jsonSection.style.display =
+            "block";
+
+        textSection.style.display =
+            "none";
+
+    }
+
+}
+
+
+
+/* =========================================================
+   BUILD OPENAPI
+   ========================================================= */
+
+function buildOpenApi() {
+
+
+    /* REQUEST */
+
+    const request =
+        parseJson(
+            document.getElementById(
+                "requestJson"
+            ).value,
+            "Request"
+        );
+
+
+    /* SUCCESS */
+
+    const success =
+        parseJson(
+            document.getElementById(
+                "successJson"
+            ).value,
+            "Success Response"
+        );
+
+
+    /* FUNCTIONAL */
+
+    const functional =
+        parseJson(
+            document.getElementById(
+                "functionalJson"
+            ).value,
+            "Functional Error Response"
+        );
+
+
+    /* TECHNICAL */
+
+    const technicalResponseType =
+        document.getElementById(
+            "technicalResponseType"
+        ).value;
+
+
+    let technical = null;
+
+
+    if (
+        technicalResponseType === "json"
+    ) {
+
+        technical =
+            parseJson(
+                document.getElementById(
+                    "technicalJson"
+                ).value,
+                "Technical Error Response"
+            );
+
+    }
+
+
+    else {
+
+        technical =
+            document.getElementById(
+                "technicalText"
+            ).value;
+
+
+        if (
+            !technical ||
+            !technical.trim()
+        ) {
+
+            throw new Error(
+                "Technical Error text response cannot be empty."
+            );
+
+        }
+
+
+        technical =
+            technical.trim();
+
+    }
+
+
+
+    /* =====================================================
+       BUILD SCHEMAS
+       ===================================================== */
+
+    const requestSchema =
+        buildSchema(
+            request,
+            "mandatoryFields",
+            "nullableFields"
+        );
+
+
+    const successSchema =
+        buildSchema(
+            success,
+            "successMandatory",
+            "successNullable"
+        );
+
+
+    const functionalSchema =
+        buildSchema(
+            functional,
+            "functionalMandatory",
+            "functionalNullable"
+        );
+
+
+    let technicalSchema = null;
+
+
+    if (
+        technicalResponseType === "json"
+    ) {
+
+        technicalSchema =
+            buildSchema(
+                technical,
+                "technicalMandatory",
+                "technicalNullable"
+            );
+
+    }
+
+
+
+    /* =====================================================
+       PARAMETERS
+       ===================================================== */
+
+    const headerResult =
+        buildHeaders();
+
+
+    const headerParameters =
+        headerResult.parameters || [];
+
+
+    const securitySchemes =
+        headerResult.securitySchemes || {};
+
+
+    const security =
+        headerResult.security || [];
+
+
+    const parameters =
+        buildParameters();
+
+
+    const allParameters = [
+
+        ...headerParameters,
+
+        ...parameters
+
+    ];
+
+
+
+    /* =====================================================
+       API METADATA
+       ===================================================== */
+
+    const method =
+        document.getElementById(
+            "httpMethod"
+        ).value;
+
+
+    const path =
+        document.getElementById(
+            "apiPath"
+        ).value;
+
+
+    const apiTitle =
+        document.getElementById(
+            "apiTitle"
+        ).value;
+
+
+    const apiVersion =
+        document.getElementById(
+            "apiVersion"
+        ).value;
+
+
+    const summary =
+        document.getElementById(
+            "apiSummary"
+        ).value;
+
+
+    const description =
+        document.getElementById(
+            "apiDescription"
+        ).value;
+
+
+    const requestContentType =
+        document.getElementById(
+            "requestContentType"
+        ).value;
+
+
+    const responseContentType =
+        document.getElementById(
+            "responseContentType"
+        ).value;
+
+
+    const successStatus =
+        document.getElementById(
+            "successStatus"
+        ).value.trim();
+
+
+    const functionalStatus =
+        document.getElementById(
+            "functionalStatus"
+        ).value.trim();
+
+
+    const technicalStatus =
+        document.getElementById(
+            "technicalStatus"
+        ).value.trim();
+
+
+    const successDescription =
+        document.getElementById(
+            "successDescription"
+        ).value;
+
+
+    const functionalDescription =
+        document.getElementById(
+            "functionalDescription"
+        ).value;
+
+
+    const technicalDescription =
+        document.getElementById(
+            "technicalDescription"
+        ).value;
+
+
+
+    /* =====================================================
+       VALIDATE STATUS CODES
+       ===================================================== */
+
+    validateHttpStatusCode(
+        successStatus,
+        "Success Response"
+    );
+
+
+    validateHttpStatusCode(
+        functionalStatus,
+        "Functional Error Response"
+    );
+
+
+    validateHttpStatusCode(
+        technicalStatus,
+        "Technical Error Response"
+    );
+
+
+
+    /* =====================================================
+       COMPONENTS
+       ===================================================== */
+
+    const components = {
+
+        schemas: {
+
+            Request:
+                requestSchema,
+
+            ResponseSuccess:
+                successSchema,
+
+            ResponseFunctionalError:
+                functionalSchema
+
+        }
+
+    };
+
+
+    /*
+       Technical schema is added only when
+       Technical Response Type is JSON.
+    */
+
+    if (
+        technicalResponseType === "json"
+    ) {
+
+        components.schemas.ResponseTechnicalError =
+            technicalSchema;
+
+    }
+
+
+
+    /* =====================================================
+       OPERATION
+       ===================================================== */
+
+    const operation = {
+
+        summary:
+            summary,
+
+        description:
+            description,
+
+        parameters:
+            allParameters,
+
+
+        requestBody: {
+
+            required: true,
+
+            content: {
+
+                [requestContentType]: {
+
+                    schema: {
+
+                        $ref:
+                            "#/components/schemas/Request"
+
+                    },
+
+
+                    ...(document.getElementById(
+                        "includeExample"
+                    ).checked
+                        ? {
+                            example:
+                                request
+                        }
+                        : {})
+
+                }
+
+            }
+
+        },
+
+
+        responses: {
+
+            [successStatus]: {
+
+                description:
+                    successDescription,
+
+                content: {
+
+                    [responseContentType]: {
+
+                        schema: {
+
+                            $ref:
+                                "#/components/schemas/ResponseSuccess"
+
+                        },
+
+
+                        ...(document.getElementById(
+                            "includeExample"
+                        ).checked
+                            ? {
+                                example:
+                                    success
+                            }
+                            : {})
+
+                    }
+
+                }
+
+            },
+
+
+            [functionalStatus]: {
+
+                description:
+                    functionalDescription,
+
+                content: {
+
+                    [responseContentType]: {
+
+                        schema: {
+
+                            $ref:
+                                "#/components/schemas/ResponseFunctionalError"
+
+                        },
+
+
+                        ...(document.getElementById(
+                            "includeExample"
+                        ).checked
+                            ? {
+                                example:
+                                    functional
+                            }
+                            : {})
+
+                    }
+
+                }
+
+            },
+
+
+            [technicalStatus]: {
+
+                description:
+                    technicalDescription,
+
+
+                content:
+
+                    technicalResponseType === "text"
+
+                        ? {
+
+                            "text/plain": {
+
+                                schema: {
+
+                                    type: "string"
+
+                                },
+
+
+                                /*
+                                   IMPORTANT:
+                                   Read the textarea value directly.
+                                */
+
+                                ...(document.getElementById(
+                                    "includeExample"
+                                ).checked
+                                    ? {
+
+                                        example:
+                                            technical
+
+                                    }
+                                    : {})
+
+                            }
+
+                        }
+
+
+                        : {
+
+                            [responseContentType]: {
+
+                                schema: {
+
+                                    $ref:
+                                        "#/components/schemas/ResponseTechnicalError"
+
+                                },
+
+
+                                ...(document.getElementById(
+                                    "includeExample"
+                                ).checked
+                                    ? {
+
+                                        example:
+                                            technical
+
+                                    }
+                                    : {})
+
+                            }
+
+                        }
+
+            }
+
+        }
+
+    };
+
+
+
+    /* =====================================================
+       REMOVE EMPTY PARAMETERS
+       ===================================================== */
+
+    if (
+        allParameters.length === 0
+    ) {
+
+        delete operation.parameters;
+
+    }
+
+
+
+    /* =====================================================
+       SECURITY
+       ===================================================== */
+
+    if (
+        security.length > 0
+    ) {
+
+        const securityRequirement = {};
+
+
+        security.forEach(item => {
+
+            Object.keys(item).forEach(key => {
+
+                securityRequirement[key] =
+                    item[key];
+
+            });
+
+        });
+
+
+        operation.security =
+            [
+                securityRequirement
+            ];
+
+    }
+
+
+
+    /* =====================================================
+       SECURITY SCHEMES
+       ===================================================== */
+
+    if (
+        Object.keys(
+            securitySchemes
+        ).length > 0
+    ) {
+
+        components.securitySchemes =
+            securitySchemes;
+
+    }
+
+
+
+    /* =====================================================
+       FINAL OPENAPI DOCUMENT
+       ===================================================== */
+
+    const openApiDocument = {
+
+        openapi:
+            "3.0.3",
+
+
+        info: {
+
+            title:
+                apiTitle,
+
+            version:
+                apiVersion,
+
+            description:
+                description
+
+        },
+
+
+        paths: {
+
+            [path]: {
+
+                [method]:
+                    operation
+
+            }
+
+        },
+
+
+        components:
+            components
+
+    };
+
+
+    return openApiDocument;
+
+}
+
+
+
+/* =========================================================
+   YAML STRING
+   ========================================================= */
+
+function yamlString(value) {
+
+    if (value === null) {
+
+        return "null";
+
+    }
+
+
+    if (typeof value === "boolean") {
+
+        return value
+            ? "true"
+            : "false";
+
+    }
+
+
+    if (typeof value === "number") {
+
+        return String(value);
+
+    }
+
+
+    if (typeof value === "string") {
+
+        if (value === "") {
+
+            return "\"\"";
+
+        }
+
+
+        /*
+           Quote strings which could be interpreted
+           incorrectly by YAML.
+        */
+
+        if (
+
+            /[:#\n\r\t]/.test(value) ||
+
+            /^[\-\?\[\]\{\},&*!|>'"%@`]/.test(value) ||
+
+            /^(true|false|null|yes|no|on|off)$/i
+                .test(value) ||
+
+            /^\d{4}-\d{2}-\d{2}$/.test(value)
+
+        ) {
+
+            return JSON.stringify(value);
+
+        }
+
+
+        return value;
+
+    }
+
+
+    return JSON.stringify(value);
+
+}
+
+
+
+/* =========================================================
+   YAML KEY
+   ========================================================= */
+
+function yamlKey(key) {
+
+    /*
+       OpenAPI response status codes such as
+       200, 400 and 500 must be YAML string keys.
+    */
+
+    if (
+        /^\d{3}$/.test(
+            String(key)
+        )
+    ) {
+
+        return '"' +
+            String(key) +
+            '"';
+
+    }
+
+
+    return String(key);
+
+}
+
+
+
+/* =========================================================
+   YAML SERIALIZER
+   ========================================================= */
+
+function toYaml(
+    obj,
+    indent = 0
+) {
+
+    const spaces =
+        " ".repeat(indent);
+
+
+    let output = "";
+
+
+    /* ARRAY */
+
+    if (Array.isArray(obj)) {
+
+        obj.forEach(item => {
+
+            if (
+                typeof item === "object" &&
+                item !== null
+            ) {
+
+                output +=
+                    spaces +
+                    "-\n";
+
+
+                output +=
+                    toYaml(
+                        item,
+                        indent + 2
+                    );
+
+            }
+
+
+            else {
+
+                output +=
+                    spaces +
+                    "- " +
+                    yamlString(item) +
+                    "\n";
+
+            }
+
+        });
+
+
+        return output;
+
+    }
+
+
+
+    /* OBJECT */
+
+    if (
+        typeof obj === "object" &&
+        obj !== null
+    ) {
+
+        Object.keys(obj)
+            .forEach(key => {
+
+
+                const value =
+                    obj[key];
+
+
+                const outputKey =
+                    yamlKey(key);
+
+
+
+                /* OBJECT */
+
+                if (
+                    typeof value === "object" &&
+                    value !== null &&
+                    !Array.isArray(value)
+                ) {
+
+                    output +=
+                        spaces +
+                        outputKey +
+                        ":\n";
+
+
+                    output +=
+                        toYaml(
+                            value,
+                            indent + 2
+                        );
+
+
+                    return;
+
+                }
+
+
+
+                /* ARRAY */
+
+                if (
+                    Array.isArray(value)
+                ) {
+
+                    if (
+                        value.length === 0
+                    ) {
+
+                        output +=
+                            spaces +
+                            outputKey +
+                            ": []\n";
+
+                    }
+
+
+                    else {
+
+                        output +=
+                            spaces +
+                            outputKey +
+                            ":\n";
+
+
+                        output +=
+                            toYaml(
+                                value,
+                                indent + 2
+                            );
+
+                    }
+
+
+                    return;
+
+                }
+
+
+
+                /* PRIMITIVE */
+
+                output +=
+                    spaces +
+                    outputKey +
+                    ": " +
+                    yamlString(value) +
+                    "\n";
+
+            });
+
+
+        return output;
+
+    }
+
+
+
+    return (
+
+        spaces +
+        yamlString(obj) +
+        "\n"
+
+    );
+
+}
+
+
+
+/* =========================================================
+   GENERATE
+   ========================================================= */
+
+function generateSwagger() {
+
+    const status =
+        document.getElementById(
+            "status"
+        );
+
+
+    try {
+
+        const openapi =
+            buildOpenApi();
+
+
+        generatedYaml =
+            toYaml(openapi);
+
+
+        document.getElementById(
+            "yamlOutput"
+        ).value =
+            generatedYaml;
+
+
+        status.className =
+            "status success-message";
+
+
+        status.innerText =
+            "Swagger YAML generated successfully.";
+
+    }
+
+
+    catch (error) {
+
+        generatedYaml = "";
+
+
+        document.getElementById(
+            "yamlOutput"
+        ).value =
+            "";
+
+
+        status.className =
+            "status error-message";
+
+
+        status.innerText =
+            error.message;
+
+    }
+
+}
+
+
+
+/* =========================================================
+   DOWNLOAD
+   ========================================================= */
+
+function downloadYaml() {
+
+    if (!generatedYaml) {
+
+        generateSwagger();
+
+    }
+
+
+    if (!generatedYaml) {
+
+        return;
+
+    }
+
+
+    const blob =
+        new Blob(
+            [generatedYaml],
+            {
+                type:
+                    "application/x-yaml;charset=utf-8"
+            }
+        );
+
+
+    const url =
+        URL.createObjectURL(blob);
+
+
+    const link =
+        document.createElement("a");
+
+
+    link.href =
+        url;
+
+
+    link.download =
+        "swagger.yaml";
+
+
+    document.body.appendChild(
+        link
+    );
+
+
+    link.click();
+
+
+    document.body.removeChild(
+        link
+    );
+
+
+    URL.revokeObjectURL(
+        url
+    );
+
+}
+
+
+
+/* =========================================================
+   COPY
+   ========================================================= */
+
+async function copyYaml() {
+
+    if (!generatedYaml) {
+
+        generateSwagger();
+
+    }
+
+
+    if (!generatedYaml) {
+
+        return;
+
+    }
+
+
+    try {
+
+        await navigator.clipboard.writeText(
+            generatedYaml
+        );
+
+
+        const status =
+            document.getElementById(
+                "status"
+            );
+
+
+        status.className =
+            "status success-message";
+
+
+        status.innerText =
+            "Swagger YAML copied to clipboard.";
+
+    }
+
+
+    catch (error) {
+
+        alert(
+            "Copy failed. Please copy the YAML manually."
+        );
+
+    }
+
+}
+
+
+
+/* =========================================================
+   CLEAR
+   ========================================================= */
+
+function clearAll() {
+
+    const ids = [
+
+        "requestJson",
+
+        "successJson",
+
+        "functionalJson",
+
+        "technicalJson",
+
+        "technicalText",
+
+        "headersJson",
+
+        "parametersJson",
+
+        "mandatoryFields",
+
+        "nullableFields",
+
+        "successMandatory",
+
+        "successNullable",
+
+        "functionalMandatory",
+
+        "functionalNullable",
+
+        "technicalMandatory",
+
+        "technicalNullable"
+
+    ];
+
+
+    ids.forEach(id => {
+
+        const element =
+            document.getElementById(id);
+
+
+        if (element) {
+
+            element.value = "";
+
+        }
+
+    });
+
+
+    document.getElementById(
+        "yamlOutput"
+    ).value = "";
+
+
+    generatedYaml = "";
+
+
+    document.getElementById(
+        "status"
+    ).className =
+        "status";
+
+}
+
+
+
+/* =========================================================
+   CTRL + ENTER
+   ========================================================= */
+
+document.addEventListener(
+    "keydown",
+    function(event) {
+
+        if (
+            event.ctrlKey &&
+            event.key === "Enter"
+        ) {
+
+            generateSwagger();
+
+        }
+
+    }
+);
+
+
+/* =========================================================
+   INITIAL UI STATE
+   ========================================================= */
+
+toggleTechnicalResponse();
+
+</script>
+
+
+</body>
+
+</html>
