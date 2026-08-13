@@ -62,6 +62,46 @@ This utility automates the creation of the OpenAPI YAML specification from JSON 
 
 No backend server is required.
 
+Overall Architecture
+
+User
+ │
+ │ fills UI
+ ▼
+HTML Form
+ │
+ ├── API Information
+ ├── Headers
+ ├── Query/Path Parameters
+ ├── Request JSON
+ ├── Mandatory Fields
+ ├── Nullable Fields
+ ├── Success Response
+ ├── Functional Error
+ └── Technical Error
+          │
+          ▼
+    buildOpenApi()
+          │
+          ├── parseJson()
+          ├── buildSchema()
+          ├── buildHeaders()
+          ├── buildParameters()
+          ├── validateHttpStatusCode()
+          │
+          ▼
+   OpenAPI JavaScript Object
+          │
+          ▼
+       toYaml()
+          │
+          ▼
+   Swagger YAML
+          │
+          ├── Display
+          ├── Copy
+          └── Download
+
 ## How to Use
 
 1. Enter the API information.
