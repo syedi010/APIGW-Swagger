@@ -1,0 +1,1871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0f1f4b">
+<title>APIGW Swagger / OpenAPI Generator</title>
+
+<style>
+:root{
+    --bg:#f4f7fb;
+    --surface:#fff;
+    --surface-soft:#f8fafc;
+    --surface-hover:#f1f5f9;
+    --border:#dbe3ee;
+    --border-strong:#c7d2e0;
+    --text:#172033;
+    --muted:#64748b;
+    --primary:#2563eb;
+    --primary-dark:#1d4ed8;
+    --success:#16a34a;
+    --warning:#d97706;
+    --danger:#dc2626;
+    --header:#0f1f4b;
+    --shadow:0 8px 28px rgba(15,31,75,.07);
+    --radius:14px;
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+    margin:0;
+    min-height:100vh;
+    color:var(--text);
+    background:
+        radial-gradient(circle at 0 0,rgba(37,99,235,.08),transparent 30rem),
+        var(--bg);
+    font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+
+.header{
+    position:sticky;
+    top:0;
+    z-index:50;
+    color:#fff;
+    background:linear-gradient(135deg,#0f1f4b,#173b82 55%,#2563eb);
+    box-shadow:0 8px 25px rgba(15,31,75,.18);
+}
+.header-inner{
+    width:min(1500px,100%);
+    margin:auto;
+    padding:22px 28px;
+}
+.brand{
+    display:flex;
+    align-items:center;
+    gap:13px;
+}
+.brand-icon{
+    display:grid;
+    place-items:center;
+    width:42px;
+    height:42px;
+    border:1px solid rgba(255,255,255,.2);
+    border-radius:11px;
+    background:rgba(255,255,255,.12);
+    font-size:21px;
+}
+.header h1{
+    margin:0;
+    font-size:clamp(21px,2vw,29px);
+    font-weight:750;
+    letter-spacing:-.5px;
+}
+.header p{
+    margin:7px 0 0 55px;
+    color:rgba(255,255,255,.8);
+    font-size:13px;
+    line-height:1.55;
+}
+
+.container{
+    width:min(1500px,100%);
+    margin:28px auto;
+    padding:0 22px 50px;
+}
+
+.card{
+    position:relative;
+    margin-bottom:18px;
+    padding:22px;
+    overflow:hidden;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+}
+.card::before{
+    content:"";
+    position:absolute;
+    inset:0 0 auto;
+    height:3px;
+    background:linear-gradient(90deg,var(--primary),#60a5fa);
+}
+.section-title{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin:0 0 18px;
+    padding-bottom:13px;
+    border-bottom:1px solid var(--border);
+    color:#334155;
+    font-size:17px;
+    font-weight:500;
+    letter-spacing:-.1px;
+}
+.section-number{
+    display:grid;
+    place-items:center;
+    min-width:28px;
+    height:28px;
+    padding:0 7px;
+    border-radius:8px;
+    color:#1d4ed8;
+    background:#eff6ff;
+    font-size:12px;
+    font-weight:700;
+}
+
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+
+.field{min-width:0}
+label{
+    display:block;
+    margin:10px 0 7px;
+    color:#475569;
+    font-size:12px;
+    font-weight:600;
+}
+input,select,textarea{
+    width:100%;
+    color:var(--text);
+    background:#fff;
+    border:1px solid var(--border-strong);
+    border-radius:9px;
+    outline:none;
+    transition:border-color .18s,box-shadow .18s,background .18s;
+}
+input,select{min-height:43px;padding:10px 12px}
+textarea{
+    min-height:120px;
+    padding:11px 12px;
+    resize:vertical;
+    line-height:1.55;
+}
+input:focus,select:focus,textarea:focus{
+    border-color:#60a5fa;
+    box-shadow:0 0 0 4px rgba(37,99,235,.09);
+}
+.json{
+    min-height:220px;
+    background:#fbfdff;
+    font:12px/1.6 "Cascadia Code","Fira Code",Consolas,monospace;
+}
+.small{
+    min-height:76px;
+    font:12px/1.55 "Cascadia Code","Fira Code",Consolas,monospace;
+}
+.hint{
+    margin-top:6px;
+    color:var(--muted);
+    font-size:11px;
+}
+.help{
+    margin-bottom:16px;
+    padding:12px 14px;
+    color:#1e40af;
+    background:#eff6ff;
+    border:1px solid #bfdbfe;
+    border-left:4px solid var(--primary);
+    border-radius:9px;
+    font-size:12px;
+    line-height:1.6;
+}
+.warning{
+    margin-top:12px;
+    padding:12px 14px;
+    color:#9a3412;
+    background:#fff7ed;
+    border:1px solid #fed7aa;
+    border-left:4px solid #f97316;
+    border-radius:9px;
+    font-size:12px;
+    line-height:1.6;
+}
+
+.item{
+    margin-bottom:13px;
+    padding:16px;
+    background:var(--surface-soft);
+    border:1px solid var(--border);
+    border-radius:11px;
+    animation:fadeIn .18s ease;
+}
+@keyframes fadeIn{
+    from{opacity:0;transform:translateY(4px)}
+    to{opacity:1;transform:translateY(0)}
+}
+.item-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    margin-bottom:12px;
+}
+
+.compact-help{
+    margin:0 0 13px;
+}
+.rule-panel{
+    margin-top:16px;
+    padding:15px;
+    background:#fff;
+    border:1px solid var(--border);
+    border-radius:11px;
+}
+.rule-panel-title{
+    margin-bottom:12px;
+    color:#334155;
+    font-size:13px;
+    font-weight:650;
+}
+.item-badge{
+    flex:0 0 auto;
+    padding:5px 9px;
+    border-radius:999px;
+    color:#1d4ed8;
+    background:#eff6ff;
+    font-size:10px;
+    font-weight:700;
+    letter-spacing:.2px;
+    text-transform:uppercase;
+}
+.success-badge{
+    color:#15803d;
+    background:#ecfdf3;
+}
+.functional-badge{
+    color:#b45309;
+    background:#fff7ed;
+}
+.technical-badge{
+    color:#dc2626;
+    background:#fef2f2;
+}
+.section-note{
+    margin-top:5px;
+    color:var(--muted);
+    font-size:10px;
+}
+
+.item-title{
+    margin:0;
+    font-size:14px;
+    font-weight:650;
+}
+.req{border-top:3px solid var(--primary)}
+.ok{border-top:3px solid var(--success)}
+.fun{border-top:3px solid var(--warning)}
+.tech{border-top:3px solid var(--danger)}
+.req .item-title{color:#1d4ed8}
+.ok .item-title{color:#15803d}
+.fun .item-title{color:#b45309}
+.tech .item-title{color:#dc2626}
+
+.response-grid{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:16px;
+}
+.response-box{
+    min-width:0;
+    padding:16px;
+    border:1px solid var(--border);
+    border-radius:12px;
+    background:linear-gradient(180deg,#fff,#fbfdff);
+}
+.response-box-title{
+    margin:0 0 15px;
+    padding-bottom:11px;
+    border-bottom:1px solid var(--border);
+    font-size:14px;
+    font-weight:650;
+}
+.response-box.success .response-box-title{color:#15803d}
+.response-box.functional .response-box-title{color:#b45309}
+.response-box.technical .response-box-title{color:#dc2626}
+
+.button-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:9px;
+    margin-top:14px;
+}
+button{
+    min-height:40px;
+    padding:9px 15px;
+    border:0;
+    border-radius:9px;
+    font-size:12px;
+    font-weight:650;
+    transition:transform .15s,box-shadow .15s,filter .15s;
+}
+button:hover{
+    transform:translateY(-1px);
+    filter:brightness(1.03);
+    box-shadow:0 6px 15px rgba(15,31,75,.12);
+}
+button:active{transform:translateY(0)}
+button:disabled{opacity:.55;cursor:not-allowed;transform:none;box-shadow:none}
+.primary{color:#fff;background:linear-gradient(135deg,#2563eb,#1d4ed8)}
+.success-btn{color:#fff;background:linear-gradient(135deg,#16a34a,#15803d)}
+.secondary{color:#fff;background:linear-gradient(135deg,#64748b,#475569)}
+.danger{color:#fff;background:linear-gradient(135deg,#ef4444,#dc2626)}
+.ghost{color:#334155;background:#fff;border:1px solid var(--border)}
+
+.status{
+    display:none;
+    margin-top:13px;
+    padding:11px 13px;
+    border-radius:9px;
+    font-size:12px;
+    font-weight:600;
+}
+.status.show{display:block}
+.status.good{color:#166534;background:#ecfdf3;border:1px solid #bbf7d0}
+.status.bad{color:#991b1b;background:#fef2f2;border:1px solid #fecaca}
+
+.options{
+    display:flex;
+    flex-wrap:wrap;
+    gap:18px;
+}
+.check{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    color:#475569;
+    font-size:12px;
+    font-weight:550;
+}
+.check input{
+    width:16px;
+    height:16px;
+    min-height:0;
+    margin:0;
+    accent-color:var(--primary);
+}
+
+#yamlOutput{
+    min-height:700px;
+    color:#e5e7eb;
+    background:#0b1220;
+    border-color:#1e293b;
+    font:12px/1.65 "Cascadia Code","Fira Code",Consolas,monospace;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.04);
+}
+.output-actions{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:12px;
+}
+.output-meta{
+    color:var(--muted);
+    font-size:11px;
+}
+.code-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+.empty{
+    padding:16px;
+    color:var(--muted);
+    border:1px dashed var(--border-strong);
+    border-radius:10px;
+    text-align:center;
+    font-size:12px;
+}
+
+.technical-json-section,.technical-text-section{margin-top:4px}
+
+@media(max-width:1200px){
+    .grid4{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .response-grid{grid-template-columns:1fr}
+}
+@media(max-width:760px){
+    .header{position:static}
+    .header-inner{padding:18px}
+    .header p{margin-left:0}
+    .container{margin-top:18px;padding:0 12px 30px}
+    .card{padding:16px;border-radius:11px}
+    .grid,.grid4{grid-template-columns:1fr}
+    .button-row,.code-actions{flex-direction:column}
+    button{width:100%}
+    .output-actions{align-items:flex-start;flex-direction:column}
+    #yamlOutput{min-height:520px}
+}
+</style>
+</head>
+
+<body>
+<header class="header">
+    <div class="header-inner">
+        <div class="brand">
+            <div class="brand-icon">⇄</div>
+            <div>
+                <h1>JSON → Swagger / OpenAPI YAML Generator</h1>
+                <p>Generate OpenAPI 3.0.3 specifications for APIGW and API integration with multiple request, success, functional and technical responses.</p>
+            </div>
+        </div>
+    </div>
+</header>
+
+<main class="container">
+
+<section class="card">
+    <h2 class="section-title"><span class="section-number">1</span> API Information</h2>
+
+    <div class="grid4">
+        <div class="field">
+            <label for="apiTitle">API Title</label>
+            <input id="apiTitle" value="Sample API">
+        </div>
+        <div class="field">
+            <label for="apiVersion">API Version</label>
+            <input id="apiVersion" value="1.0.0">
+        </div>
+        <div class="field">
+            <label for="httpMethod">HTTP Method</label>
+            <select id="httpMethod">
+                <option value="post">POST</option>
+                <option value="get">GET</option>
+                <option value="put">PUT</option>
+                <option value="patch">PATCH</option>
+                <option value="delete">DELETE</option>
+            </select>
+        </div>
+        <div class="field">
+            <label for="apiPath">API Path</label>
+            <input id="apiPath" value="/api/v1/sample">
+        </div>
+    </div>
+
+    <div class="grid">
+        <div class="field">
+            <label for="apiSummary">Summary</label>
+            <input id="apiSummary" value="Sample API">
+        </div>
+        <div class="field">
+            <label for="apiDescription">Description</label>
+            <input id="apiDescription" value="API generated for APIGW">
+        </div>
+    </div>
+
+    <div class="grid">
+        <div class="field">
+            <label for="requestContentType">Request Content-Type</label>
+            <input id="requestContentType" value="application/json">
+        </div>
+        <div class="field">
+            <label for="responseContentType">Response Content-Type</label>
+            <input id="responseContentType" value="application/json">
+        </div>
+    </div>
+</section>
+
+<section class="card">
+    <h2 class="section-title"><span class="section-number">2</span> Headers / Parameters</h2>
+
+    <div class="help">
+        Headers use a JSON array. Use <b>bearer</b>, <b>basic</b> or <b>apiKey</b> as
+        <code>authType</code> when a header should become an OpenAPI security scheme.
+        Normal headers become header parameters.
+    </div>
+
+    <label for="headersJson">Headers</label>
+    <textarea id="headersJson" class="small" placeholder='[
+  {
+    "name": "Authorization",
+    "required": true,
+    "authType": "bearer",
+    "bearerFormat": "JWT"
+  },
+  {
+    "name": "x-correlation-id",
+    "required": true,
+    "description": "Unique request correlation ID",
+    "example": "CORR123456"
+  }
+]'></textarea>
+
+    <label for="parametersJson">Query / Path / Cookie Parameters</label>
+    <textarea id="parametersJson" class="small" placeholder='[
+  {
+    "name": "customerId",
+    "in": "query",
+    "required": true,
+    "description": "Customer identifier",
+    "example": "CUST001",
+    "type": "string"
+  }
+]'></textarea>
+</section>
+
+<section class="card">
+    <h2 class="section-title"><span class="section-number">3</span> Request Payloads</h2>
+
+    <div class="help">
+        Each request contains its JSON and its own field rules. Add as many request structures as the API supports. Multiple request payloads
+        are represented with <code>oneOf</code> in the generated OpenAPI schema.
+    </div>
+
+    <div id="requestContainer"></div>
+
+    <div class="button-row">
+        <button class="primary" type="button" onclick="addRequest()">+ Add Request Payload</button>
+    </div>
+</section>
+
+<section class="card">
+    <h2 class="section-title"><span class="section-number">4</span> Responses</h2>
+
+    <div class="help">
+        Each response contains its JSON and its own field rules. Add multiple responses independently for <b>Success</b>, <b>Functional</b>
+        and <b>Technical</b> scenarios. Different HTTP status codes are generated
+        as separate OpenAPI responses.
+    </div>
+
+    <div class="response-grid">
+
+        <div class="response-box success">
+            <h3 class="response-box-title">Success Responses</h3>
+            <div id="successContainer"></div>
+            <button class="primary" type="button" onclick="addSuccess()">+ Add Success Response</button>
+        </div>
+
+        <div class="response-box functional">
+            <h3 class="response-box-title">Functional Error Responses</h3>
+            <div id="functionalContainer"></div>
+            <button class="primary" type="button" onclick="addFunctional()">+ Add Functional Response</button>
+        </div>
+
+        <div class="response-box technical">
+            <h3 class="response-box-title">Technical Error Responses</h3>
+            <div id="technicalContainer"></div>
+            <button class="primary" type="button" onclick="addTechnical()">+ Add Technical Response</button>
+        </div>
+
+    </div>
+</section>
+
+<section class="card">
+    <h2 class="section-title"><span class="section-number">5</span> Generation Options</h2>
+
+    <div class="options">
+        <label class="check">
+            <input id="includeExamples" type="checkbox" checked>
+            Include request / response examples
+        </label>
+
+        <label class="check">
+            <input id="includeDescriptions" type="checkbox" checked>
+            Generate field descriptions
+        </label>
+    </div>
+</section>
+
+<section class="card">
+    <h2 class="section-title"><span class="section-number">6</span> Generate Swagger</h2>
+
+    <div class="button-row">
+        <button class="primary" type="button" onclick="generateSwagger()">Generate Swagger YAML</button>
+        <button class="success-btn" type="button" onclick="downloadYaml()">Download YAML</button>
+        <button class="secondary" type="button" onclick="copyYaml()">Copy YAML</button>
+        <button class="ghost" type="button" onclick="selectYaml()">Select YAML</button>
+        <button class="danger" type="button" onclick="clearAll()">Clear</button>
+    </div>
+
+    <div id="status" class="status"></div>
+</section>
+
+<section class="card">
+    <div class="output-actions">
+        <h2 class="section-title" style="border:0;margin:0;padding:0">
+            <span class="section-number">7</span> Generated Swagger YAML
+        </h2>
+        <div class="output-meta" id="outputMeta">No YAML generated yet</div>
+    </div>
+
+    <div class="code-actions">
+        <button class="ghost" type="button" onclick="selectYaml()">Select All</button>
+        <button class="ghost" type="button" onclick="copyYaml()">Copy</button>
+        <button class="ghost" type="button" onclick="downloadYaml()">Download</button>
+    </div>
+
+    <textarea id="yamlOutput" readonly spellcheck="false" aria-label="Generated Swagger YAML"></textarea>
+</section>
+
+</main>
+
+<script>
+"use strict";
+
+let generatedYaml = "";
+
+const $ = (selector, root = document) => root.querySelector(selector);
+const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+
+function escapeHtml(value) {
+    return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
+
+function parseJson(text, name) {
+    if (!text || !text.trim()) {
+        throw new Error(`${name} JSON is empty.`);
+    }
+
+    try {
+        return JSON.parse(text);
+    } catch (error) {
+        throw new Error(`${name} JSON is invalid: ${error.message}`);
+    }
+}
+
+function normalizePath(path) {
+    return String(path || "")
+        .trim()
+        .replace(/\[\d+\]/g, "[]")
+        .replace(/\.\./g, ".")
+        .replace(/^\./, "")
+        .replace(/\.$/, "");
+}
+
+function readFieldSet(element) {
+    if (!element || !element.value.trim()) return new Set();
+
+    return new Set(
+        element.value
+            .split(/\r?\n/)
+            .map(value => normalizePath(value))
+            .filter(Boolean)
+    );
+}
+
+function pathMatches(configured, actual) {
+    const a = normalizePath(configured);
+    const b = normalizePath(actual);
+
+    if (a === b) return true;
+
+    const pattern = "^" +
+        a
+            .replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+            .replace(/\\\[\\\]/g, "\\[\\d+\\]") +
+        "$";
+
+    try {
+        return new RegExp(pattern).test(b);
+    } catch {
+        return false;
+    }
+}
+
+function hasPath(set, path) {
+    for (const configured of set) {
+        if (pathMatches(configured, path)) return true;
+    }
+    return false;
+}
+
+function detectFormat(value) {
+    if (typeof value !== "string") return null;
+
+    if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return "date";
+
+    if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/.test(value)) {
+        return "date-time";
+    }
+
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+        return "email";
+    }
+
+    return null;
+}
+
+function generateFieldDescription(name) {
+    const readable = String(name)
+        .replace(/([A-Z])/g, " $1")
+        .replace(/[_-]/g, " ")
+        .trim()
+        .toLowerCase();
+
+    return `Field containing ${readable}.`;
+}
+
+function schemaFromJson(value, path, requiredSet, nullableSet) {
+    const schema = {};
+
+    if (value === null) {
+        schema.type = "string";
+        if (hasPath(nullableSet, path)) schema.nullable = true;
+        return schema;
+    }
+
+    if (Array.isArray(value)) {
+        schema.type = "array";
+        schema.items = value.length
+            ? schemaFromJson(value[0], `${path}[]`, requiredSet, nullableSet)
+            : {};
+
+        if (hasPath(nullableSet, path)) schema.nullable = true;
+        return schema;
+    }
+
+    if (typeof value === "object") {
+        schema.type = "object";
+        schema.properties = {};
+
+        const required = [];
+
+        Object.keys(value).forEach(key => {
+            const childPath = path ? `${path}.${key}` : key;
+
+            const childSchema = schemaFromJson(
+                value[key],
+                childPath,
+                requiredSet,
+                nullableSet
+            );
+
+            if ($("#includeDescriptions").checked) {
+                childSchema.description = generateFieldDescription(key);
+            }
+
+            schema.properties[key] = childSchema;
+
+            if (hasPath(requiredSet, childPath)) {
+                required.push(key);
+            }
+        });
+
+        if (required.length) schema.required = required;
+        if (hasPath(nullableSet, path)) schema.nullable = true;
+
+        return schema;
+    }
+
+    if (typeof value === "boolean") {
+        schema.type = "boolean";
+    } else if (typeof value === "number") {
+        schema.type = Number.isInteger(value) ? "integer" : "number";
+        schema.format = Number.isInteger(value) ? "int64" : "double";
+    } else {
+        schema.type = "string";
+        const format = detectFormat(value);
+        if (format) schema.format = format;
+    }
+
+    if (hasPath(nullableSet, path)) schema.nullable = true;
+
+    return schema;
+}
+
+function buildSchema(json, requiredElement, nullableElement) {
+    const schema = schemaFromJson(
+        json,
+        "",
+        readFieldSet(requiredElement),
+        readFieldSet(nullableElement)
+    );
+
+    if ($("#includeExamples").checked) {
+        schema.example = json;
+    }
+
+    return schema;
+}
+
+function itemHeader(title, className) {
+    return `
+        <div class="item-head">
+            <h3 class="item-title">${escapeHtml(title)}</h3>
+        </div>
+    `;
+}
+
+function requestTemplate(index) {
+    return `
+        <div class="item req request-block">
+            <div class="item-head">
+                <h3 class="item-title">Request ${index}</h3>
+                <span class="item-badge">Request Payload</span>
+            </div>
+
+            <div class="help compact-help">
+                Paste request JSON here. Nested objects and arrays are automatically
+                converted into OpenAPI schemas.
+            </div>
+
+            <label>Request JSON</label>
+            <textarea class="json request-json" spellcheck="false">{
+  "customerId": "CUST001",
+  "accountNumber": "1234567890",
+  "amount": 10000,
+  "currency": "INR",
+  "customer": {
+    "name": "John Doe",
+    "mobile": "9876543210",
+    "address": {
+      "city": "Mumbai",
+      "pincode": "400001"
+    }
+  },
+  "transactions": [
+    {
+      "transactionId": "TXN001",
+      "amount": 5000,
+      "status": "SUCCESS"
+    }
+  ]
+}</textarea>
+
+            <div class="rule-panel">
+                <div class="rule-panel-title">Request Field Rules</div>
+
+                <div class="help compact-help">
+                    <b>Mandatory fields:</b> Enter one field path per line.
+                    <br><br>
+                    Examples:
+                    <br>customerId
+                    <br>customer.name
+                    <br>customer.address.pincode
+                    <br>transactions[].transactionId
+                    <br><br>
+                    <b>Nullable fields:</b> Enter fields which are allowed to contain null.
+                </div>
+
+                <div class="grid">
+                    <div>
+                        <label>Mandatory Request Fields</label>
+                        <textarea class="small request-mandatory" placeholder="Example:
+customerId
+accountNumber
+amount
+currency
+customer
+customer.name
+customer.mobile
+customer.address
+customer.address.city
+transactions"></textarea>
+                        <div class="section-note">One field path per line.</div>
+                    </div>
+
+                    <div>
+                        <label>Nullable Request Fields</label>
+                        <textarea class="small request-nullable" placeholder="Example:
+customer.address.pincode
+transactions[].status"></textarea>
+                        <div class="section-note">One field path per line.</div>
+                    </div>
+                </div>
+
+                <div class="warning">
+                    A field can be both <b>mandatory</b> and <b>nullable</b>.
+                    This means the field must be present, but its value may be <code>null</code>.
+                </div>
+            </div>
+
+            <div class="button-row">
+                <button class="danger" type="button" onclick="removeRequest(this)">Remove Request</button>
+            </div>
+        </div>
+    `;
+}
+
+function successTemplate(index) {
+    return `
+        <div class="item ok response-block">
+            <div class="item-head">
+                <h3 class="item-title">Success Response ${index}</h3>
+                <span class="item-badge success-badge">Success</span>
+            </div>
+
+            <div class="grid">
+                <div>
+                    <label>HTTP Status Code</label>
+                    <input class="success-status" value="200" inputmode="numeric">
+                </div>
+                <div>
+                    <label>Description</label>
+                    <input class="success-description" value="Request processed successfully">
+                </div>
+            </div>
+
+            <label>Response JSON</label>
+            <textarea class="json success-json" spellcheck="false">{
+  "status": "SUCCESS",
+  "transactionId": "TXN123456",
+  "message": "Request processed successfully"
+}</textarea>
+
+            <div class="rule-panel">
+                <div class="rule-panel-title">Response Field Rules</div>
+
+                <div class="grid">
+                    <div>
+                        <label>Mandatory Response Fields</label>
+                        <textarea class="small success-mandatory">status
+transactionId
+message</textarea>
+                        <div class="section-note">One field path per line.</div>
+                    </div>
+
+                    <div>
+                        <label>Nullable Response Fields</label>
+                        <textarea class="small success-nullable" placeholder="Example:
+transactionId
+message"></textarea>
+                        <div class="section-note">One field path per line.</div>
+                    </div>
+                </div>
+
+                <div class="warning">
+                    A response field can be both <b>mandatory</b> and <b>nullable</b>.
+                    It must exist in the response, but its value may be <code>null</code>.
+                </div>
+            </div>
+
+            <div class="button-row">
+                <button class="danger" type="button" onclick="removeSuccess(this)">Remove Response</button>
+            </div>
+        </div>
+    `;
+}
+
+function functionalTemplate(index) {
+    return `
+        <div class="item fun response-block">
+            <div class="item-head">
+                <h3 class="item-title">Functional Response ${index}</h3>
+                <span class="item-badge functional-badge">Functional</span>
+            </div>
+
+            <div class="grid">
+                <div>
+                    <label>HTTP Status Code</label>
+                    <input class="functional-status" value="400" inputmode="numeric">
+                </div>
+                <div>
+                    <label>Description</label>
+                    <input class="functional-description" value="Functional validation error">
+                </div>
+            </div>
+
+            <label>Response JSON</label>
+            <textarea class="json functional-json" spellcheck="false">{
+  "status": "FAILED",
+  "errorCode": "INVALID_CUSTOMER",
+  "message": "Customer details are invalid"
+}</textarea>
+
+            <div class="rule-panel">
+                <div class="rule-panel-title">Response Field Rules</div>
+
+                <div class="grid">
+                    <div>
+                        <label>Mandatory Response Fields</label>
+                        <textarea class="small functional-mandatory">status
+errorCode
+message</textarea>
+                        <div class="section-note">One field path per line.</div>
+                    </div>
+
+                    <div>
+                        <label>Nullable Response Fields</label>
+                        <textarea class="small functional-nullable" placeholder="Example:
+errorCode
+message"></textarea>
+                        <div class="section-note">One field path per line.</div>
+                    </div>
+                </div>
+
+                <div class="warning">
+                    A response field can be both <b>mandatory</b> and <b>nullable</b>.
+                    It must exist in the response, but its value may be <code>null</code>.
+                </div>
+            </div>
+
+            <div class="button-row">
+                <button class="danger" type="button" onclick="removeFunctional(this)">Remove Response</button>
+            </div>
+        </div>
+    `;
+}
+
+function technicalTemplate(index) {
+    return `
+        <div class="item tech response-block">
+            <div class="item-head">
+                <h3 class="item-title">Technical Response ${index}</h3>
+                <span class="item-badge technical-badge">Technical</span>
+            </div>
+
+            <div class="grid">
+                <div>
+                    <label>HTTP Status Code</label>
+                    <input class="technical-status" value="500" inputmode="numeric">
+                </div>
+                <div>
+                    <label>Description</label>
+                    <input class="technical-description" value="Internal server error">
+                </div>
+            </div>
+
+            <label>Response Type</label>
+            <select class="technical-type" onchange="toggleTechnical(this)">
+                <option value="json">JSON</option>
+                <option value="text">Plain Text</option>
+            </select>
+
+            <div class="technical-json-section">
+                <label>Response JSON</label>
+                <textarea class="json technical-json-value" spellcheck="false">{
+  "status": "FAILED",
+  "errorCode": "INTERNAL_ERROR",
+  "message": "Internal server error",
+  "correlationId": "CORR123456"
+}</textarea>
+
+                <div class="rule-panel">
+                    <div class="rule-panel-title">Response Field Rules</div>
+
+                    <div class="grid">
+                        <div>
+                            <label>Mandatory Response Fields</label>
+                            <textarea class="small technical-mandatory">status
+errorCode
+message
+correlationId</textarea>
+                            <div class="section-note">One field path per line.</div>
+                        </div>
+
+                        <div>
+                            <label>Nullable Response Fields</label>
+                            <textarea class="small technical-nullable" placeholder="Example:
+correlationId
+message"></textarea>
+                            <div class="section-note">One field path per line.</div>
+                        </div>
+                    </div>
+
+                    <div class="warning">
+                        A response field can be both <b>mandatory</b> and <b>nullable</b>.
+                        It must exist in the response, but its value may be <code>null</code>.
+                    </div>
+                </div>
+            </div>
+
+            <div class="technical-text-section" style="display:none">
+                <label>Plain Text Response</label>
+                <textarea class="small technical-text-value">Internal Server Error</textarea>
+            </div>
+
+            <div class="button-row">
+                <button class="danger" type="button" onclick="removeTechnical(this)">Remove Response</button>
+            </div>
+        </div>
+    `;
+}
+
+function addRequest() {
+    const container = $("#requestContainer");
+    container.insertAdjacentHTML(
+        "beforeend",
+        requestTemplate(container.children.length + 1)
+    );
+}
+
+function addSuccess() {
+    const container = $("#successContainer");
+    container.insertAdjacentHTML(
+        "beforeend",
+        successTemplate(container.children.length + 1)
+    );
+}
+
+function addFunctional() {
+    const container = $("#functionalContainer");
+    container.insertAdjacentHTML(
+        "beforeend",
+        functionalTemplate(container.children.length + 1)
+    );
+}
+
+function addTechnical() {
+    const container = $("#technicalContainer");
+    container.insertAdjacentHTML(
+        "beforeend",
+        technicalTemplate(container.children.length + 1)
+    );
+}
+
+function renumber(containerSelector, prefix) {
+    $$(containerSelector).forEach((item, index) => {
+        const title = $(".item-title", item);
+        if (title) title.textContent = `${prefix} ${index + 1}`;
+    });
+}
+
+function removeItem(button, containerId, minimumMessage, selector, prefix) {
+    const container = $(`#${containerId}`);
+
+    if (container.children.length <= 1) {
+        showStatus(minimumMessage, "bad");
+        return;
+    }
+
+    button.closest(".item").remove();
+    renumber(`#${containerId} .item`, prefix);
+}
+
+function removeRequest(button) {
+    removeItem(
+        button,
+        "requestContainer",
+        "At least one request payload is required.",
+        "#requestContainer .item",
+        "Request Payload"
+    );
+}
+
+function removeSuccess(button) {
+    removeItem(
+        button,
+        "successContainer",
+        "At least one success response is required.",
+        "#successContainer .item",
+        "Success Response"
+    );
+}
+
+function removeFunctional(button) {
+    removeItem(
+        button,
+        "functionalContainer",
+        "At least one functional response is required.",
+        "#functionalContainer .item",
+        "Functional Response"
+    );
+}
+
+function removeTechnical(button) {
+    removeItem(
+        button,
+        "technicalContainer",
+        "At least one technical response is required.",
+        "#technicalContainer .item",
+        "Technical Response"
+    );
+}
+
+function toggleTechnical(select) {
+    const item = select.closest(".item");
+    const jsonSection = $(".technical-json-section", item);
+    const textSection = $(".technical-text-section", item);
+
+    const isText = select.value === "text";
+
+    jsonSection.style.display = isText ? "none" : "block";
+    textSection.style.display = isText ? "block" : "none";
+}
+
+function collectRequests() {
+    const items = $$("#requestContainer .item");
+
+    if (!items.length) {
+        throw new Error("At least one request payload is required.");
+    }
+
+    return items.map((item, index) => {
+        const json = parseJson(
+            $(".request-json", item).value,
+            `Request Payload ${index + 1}`
+        );
+
+        return {
+            json,
+            schema: buildSchema(
+                json,
+                $(".request-mandatory", item),
+                $(".request-nullable", item)
+            )
+        };
+    });
+}
+
+function collectSuccess() {
+    return $$("#successContainer .item").map((item, index) => {
+        const name = `Success Response ${index + 1}`;
+        const status = $(".success-status", item).value.trim();
+
+        validateStatus(status, name);
+
+        const json = parseJson(
+            $(".success-json", item).value,
+            name
+        );
+
+        return {
+            status,
+            description: $(".success-description", item).value.trim() || "Successful response",
+            json,
+            schema: buildSchema(
+                json,
+                $(".success-mandatory", item),
+                $(".success-nullable", item)
+            )
+        };
+    });
+}
+
+function collectFunctional() {
+    return $$("#functionalContainer .item").map((item, index) => {
+        const name = `Functional Response ${index + 1}`;
+        const status = $(".functional-status", item).value.trim();
+
+        validateStatus(status, name);
+
+        const json = parseJson(
+            $(".functional-json", item).value,
+            name
+        );
+
+        return {
+            status,
+            description: $(".functional-description", item).value.trim() || "Functional error response",
+            json,
+            schema: buildSchema(
+                json,
+                $(".functional-mandatory", item),
+                $(".functional-nullable", item)
+            )
+        };
+    });
+}
+
+function collectTechnical() {
+    return $$("#technicalContainer .item").map((item, index) => {
+        const name = `Technical Response ${index + 1}`;
+        const status = $(".technical-status", item).value.trim();
+
+        validateStatus(status, name);
+
+        const type = $(".technical-type", item).value;
+
+        if (type === "text") {
+            const value = $(".technical-text-value", item).value.trim();
+
+            if (!value) {
+                throw new Error(`${name} text cannot be empty.`);
+            }
+
+            return {
+                status,
+                description: $(".technical-description", item).value.trim() || "Technical error response",
+                type,
+                value,
+                schema: {
+                    type: "string",
+                    ...(($("#includeExamples").checked) ? {example:value} : {})
+                }
+            };
+        }
+
+        const json = parseJson(
+            $(".technical-json-value", item).value,
+            name
+        );
+
+        return {
+            status,
+            description: $(".technical-description", item).value.trim() || "Technical error response",
+            type,
+            value: json,
+            schema: buildSchema(
+                json,
+                $(".technical-mandatory", item),
+                $(".technical-nullable", item)
+            )
+        };
+    });
+}
+
+function validateStatus(code, name) {
+    const value = String(code || "").trim();
+
+    if (value === "default" || /^[1-5]XX$/i.test(value)) return;
+
+    if (!/^\d{3}$/.test(value)) {
+        throw new Error(`${name}: HTTP status code "${value}" is invalid.`);
+    }
+
+    const number = Number(value);
+
+    if (number < 100 || number > 599) {
+        throw new Error(`${name}: HTTP status code "${value}" is invalid.`);
+    }
+}
+
+function buildHeaders() {
+    const text = $("#headersJson").value.trim();
+
+    if (!text) {
+        return {
+            parameters: [],
+            securitySchemes: {},
+            security: []
+        };
+    }
+
+    const headers = parseJson(text, "Headers");
+
+    if (!Array.isArray(headers)) {
+        throw new Error("Headers must be a JSON array.");
+    }
+
+    const parameters = [];
+    const securitySchemes = {};
+    const security = [];
+
+    headers.forEach(header => {
+        if (!header || !header.name) return;
+
+        const name = String(header.name).trim();
+        const authType = String(header.authType || "").toLowerCase();
+
+        if (name.toLowerCase() === "authorization" && authType === "bearer") {
+            securitySchemes.BearerAuth = {
+                type: "http",
+                scheme: "bearer",
+                bearerFormat: header.bearerFormat || "JWT"
+            };
+            security.push({BearerAuth: []});
+            return;
+        }
+
+        if (name.toLowerCase() === "authorization" && authType === "basic") {
+            securitySchemes.BasicAuth = {
+                type: "http",
+                scheme: "basic"
+            };
+            security.push({BasicAuth: []});
+            return;
+        }
+
+        if (authType === "apikey") {
+            const schemeName =
+                header.schemeName ||
+                `${name.replace(/[^a-zA-Z0-9]/g, "")}Auth`;
+
+            securitySchemes[schemeName] = {
+                type: "apiKey",
+                in: "header",
+                name
+            };
+
+            security.push({[schemeName]: []});
+            return;
+        }
+
+        const parameter = {
+            name,
+            in: "header",
+            required: header.required === true,
+            description: header.description || "",
+            schema: {
+                type: header.type || "string"
+            }
+        };
+
+        if (header.example !== undefined) {
+            parameter.example = header.example;
+        }
+
+        parameters.push(parameter);
+    });
+
+    return {parameters, securitySchemes, security};
+}
+
+function buildParameters() {
+    const text = $("#parametersJson").value.trim();
+
+    if (!text) return [];
+
+    const parameters = parseJson(text, "Parameters");
+
+    if (!Array.isArray(parameters)) {
+        throw new Error("Parameters must be a JSON array.");
+    }
+
+    return parameters.map(parameter => {
+        if (!parameter.name) {
+            throw new Error("Parameter name is required.");
+        }
+
+        const location = parameter.in || "query";
+
+        if (!["query", "path", "cookie"].includes(location)) {
+            throw new Error(
+                `Parameter "${parameter.name}": in must be query, path or cookie.`
+            );
+        }
+
+        const result = {
+            name: parameter.name,
+            in: location,
+            required: location === "path" ? true : parameter.required === true,
+            description: parameter.description || "",
+            schema: {
+                type: parameter.type || "string"
+            }
+        };
+
+        if (parameter.format) result.schema.format = parameter.format;
+        if (parameter.example !== undefined) result.example = parameter.example;
+
+        return result;
+    });
+}
+
+function addResponseToMap(map, response, schemaPrefix, index, contentType) {
+    const status = String(response.status);
+
+    if (!map[status]) {
+        map[status] = {
+            description: response.description || "Response",
+            content: {
+                [contentType]: {
+                    schema: null
+                }
+            }
+        };
+
+        if ($("#includeExamples").checked) {
+            map[status].content[contentType].examples = {};
+        }
+    }
+
+    const media = map[status].content[contentType];
+
+    const ref = {
+        $ref: `#/components/schemas/${schemaPrefix}${index + 1}`
+    };
+
+    if (!media.schema) {
+        media.schema = ref;
+    } else if (media.schema.oneOf) {
+        media.schema.oneOf.push(ref);
+    } else {
+        media.schema = {
+            oneOf: [media.schema, ref]
+        };
+    }
+
+    if ($("#includeExamples").checked) {
+        media.examples[`response${index + 1}`] = {
+            value: response.value !== undefined
+                ? response.value
+                : response.json
+        };
+    }
+}
+
+function buildResponseMap(list, prefix, contentType) {
+    const result = {};
+
+    list.forEach((response, index) => {
+        addResponseToMap(result, response, prefix, index, contentType);
+    });
+
+    return result;
+}
+
+function buildOpenApi() {
+    const requests = collectRequests();
+    const success = collectSuccess();
+    const functional = collectFunctional();
+    const technical = collectTechnical();
+
+    const headerResult = buildHeaders();
+    const parameters = [
+        ...(headerResult.parameters || []),
+        ...buildParameters()
+    ];
+
+    const method = $("#httpMethod").value;
+    const path = $("#apiPath").value.trim();
+
+    if (!path.startsWith("/")) {
+        throw new Error("API Path must start with '/'.");
+    }
+
+    const requestType =
+        $("#requestContentType").value.trim() || "application/json";
+
+    const responseType =
+        $("#responseContentType").value.trim() || "application/json";
+
+    const schemas = {};
+
+    requests.forEach((item, index) => {
+        schemas[`Request${index + 1}`] = item.schema;
+    });
+
+    success.forEach((item, index) => {
+        schemas[`Response200_${index + 1}`] = item.schema;
+    });
+
+    functional.forEach((item, index) => {
+        schemas[`FunctionalError_${index + 1}`] = item.schema;
+    });
+
+    technical.forEach((item, index) => {
+        schemas[`TechnicalError_${index + 1}`] = item.schema;
+    });
+
+    const components = {schemas};
+
+    if (Object.keys(headerResult.securitySchemes).length) {
+        components.securitySchemes = headerResult.securitySchemes;
+    }
+
+    const requestSchema =
+        requests.length === 1
+            ? {$ref:"#/components/schemas/Request1"}
+            : {
+                oneOf: requests.map((_, index) => ({
+                    $ref:`#/components/schemas/Request${index + 1}`
+                }))
+            };
+
+    const operation = {
+        summary: $("#apiSummary").value.trim(),
+        description: $("#apiDescription").value.trim(),
+        requestBody: {
+            required: !["get", "delete"].includes(method),
+            content: {
+                [requestType]: {
+                    schema: requestSchema
+                }
+            }
+        },
+        responses: {
+            ...buildResponseMap(success, "Response200_", responseType),
+            ...buildResponseMap(functional, "FunctionalError_", responseType),
+            ...buildResponseMap(technical, "TechnicalError_", responseType)
+        }
+    };
+
+    if (!Object.keys(operation.responses).length) {
+        throw new Error("At least one response is required.");
+    }
+
+    if (parameters.length) {
+        operation.parameters = parameters;
+    }
+
+    if (headerResult.security.length) {
+        const securityRequirement = {};
+        headerResult.security.forEach(item => Object.assign(securityRequirement, item));
+        operation.security = [securityRequirement];
+    }
+
+    if ($("#includeExamples").checked) {
+        operation.requestBody.content[requestType].examples = {};
+
+        requests.forEach((request, index) => {
+            operation.requestBody.content[requestType].examples[`request${index + 1}`] = {
+                value: request.json
+            };
+        });
+    }
+
+    return {
+        openapi: "3.0.3",
+        info: {
+            title: $("#apiTitle").value.trim() || "Generated API",
+            version: $("#apiVersion").value.trim() || "1.0.0",
+            description: $("#apiDescription").value.trim()
+        },
+        paths: {
+            [path]: {
+                [method]: operation
+            }
+        },
+        components
+    };
+}
+
+/*
+ * YAML serializer.
+ * This serializer intentionally quotes keys such as HTTP status codes,
+ * because OpenAPI response keys like 200 should be strings in YAML.
+ */
+function yamlKey(key) {
+    const value = String(key);
+
+    if (/^\d+$/.test(value)) return `"${value}"`;
+    if (value === "default") return value;
+
+    if (
+        /[:#\-?\[\]{},&*!|>'"%@`]/.test(value) ||
+        /^(true|false|null|yes|no|on|off)$/i.test(value)
+    ) {
+        return JSON.stringify(value);
+    }
+
+    return value;
+}
+
+function yamlString(value) {
+    if (value === null) return "null";
+    if (typeof value === "boolean") return value ? "true" : "false";
+    if (typeof value === "number") return String(value);
+
+    if (typeof value === "string") {
+        if (!value) return '""';
+
+        if (
+            /[:#\n\r\t]/.test(value) ||
+            /^[\-?\[\]{},&*!|>'"%@`]/.test(value) ||
+            /^(true|false|null|yes|no|on|off)$/i.test(value) ||
+            /^\d{4}-\d{2}-\d{2}$/.test(value)
+        ) {
+            return JSON.stringify(value);
+        }
+
+        return value;
+    }
+
+    return JSON.stringify(value);
+}
+
+function toYaml(value, indent = 0) {
+    const spaces = " ".repeat(indent);
+    let output = "";
+
+    if (Array.isArray(value)) {
+        value.forEach(item => {
+            if (item && typeof item === "object") {
+                output += `${spaces}-\n`;
+                output += toYaml(item, indent + 2);
+            } else {
+                output += `${spaces}- ${yamlString(item)}\n`;
+            }
+        });
+        return output;
+    }
+
+    if (value && typeof value === "object") {
+        Object.keys(value).forEach(key => {
+            const item = value[key];
+
+            if (item && typeof item === "object" && !Array.isArray(item)) {
+                output += `${spaces}${yamlKey(key)}:\n`;
+                output += toYaml(item, indent + 2);
+            } else if (Array.isArray(item)) {
+                output += item.length
+                    ? `${spaces}${yamlKey(key)}:\n${toYaml(item, indent + 2)}`
+                    : `${spaces}${yamlKey(key)}: []\n`;
+            } else {
+                output += `${spaces}${yamlKey(key)}: ${yamlString(item)}\n`;
+            }
+        });
+
+        return output;
+    }
+
+    return `${spaces}${yamlString(value)}\n`;
+}
+
+function showStatus(message, type = "good") {
+    const status = $("#status");
+
+    status.className = `status show ${type}`;
+    status.textContent = message;
+}
+
+function generateSwagger() {
+    try {
+        const openApi = buildOpenApi();
+
+        generatedYaml = toYaml(openApi);
+
+        $("#yamlOutput").value = generatedYaml;
+        $("#outputMeta").textContent =
+            `${generatedYaml.split("\n").length} lines • OpenAPI 3.0.3`;
+
+        showStatus("Swagger YAML generated successfully.", "good");
+    } catch (error) {
+        console.error(error);
+
+        generatedYaml = "";
+        $("#yamlOutput").value = "";
+        $("#outputMeta").textContent = "Generation failed";
+
+        showStatus(error.message, "bad");
+    }
+}
+
+function downloadYaml() {
+    if (!generatedYaml) {
+        generateSwagger();
+    }
+
+    if (!generatedYaml) return;
+
+    try {
+        const blob = new Blob(
+            [generatedYaml],
+            {type:"application/yaml;charset=utf-8"}
+        );
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = "swagger.yaml";
+        link.style.display = "none";
+
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+        showStatus("swagger.yaml downloaded successfully.", "good");
+    } catch (error) {
+        console.error(error);
+        showStatus(`Download failed: ${error.message}`, "bad");
+    }
+}
+
+async function copyYaml() {
+    if (!generatedYaml) {
+        generateSwagger();
+    }
+
+    if (!generatedYaml) return;
+
+    try {
+        if (
+            navigator.clipboard &&
+            typeof navigator.clipboard.writeText === "function"
+        ) {
+            await navigator.clipboard.writeText(generatedYaml);
+        } else {
+            fallbackCopy(generatedYaml);
+        }
+
+        showStatus("Swagger YAML copied to clipboard.", "good");
+    } catch (error) {
+        console.warn("Automatic clipboard copy failed:", error);
+
+        selectYaml();
+        showStatus(
+            "Automatic copy was blocked. YAML has been selected — press Ctrl+C.",
+            "bad"
+        );
+    }
+}
+
+function fallbackCopy(text) {
+    const textarea = document.createElement("textarea");
+
+    textarea.value = text;
+    textarea.setAttribute("readonly", "");
+    textarea.style.position = "fixed";
+    textarea.style.left = "-9999px";
+    textarea.style.top = "0";
+
+    document.body.appendChild(textarea);
+
+    textarea.focus();
+    textarea.select();
+    textarea.setSelectionRange(0, textarea.value.length);
+
+    const copied = document.execCommand("copy");
+
+    textarea.remove();
+
+    if (!copied) {
+        throw new Error("Clipboard access was blocked.");
+    }
+}
+
+function selectYaml() {
+    const output = $("#yamlOutput");
+
+    if (!output.value) {
+        showStatus("Generate Swagger YAML first.", "bad");
+        return;
+    }
+
+    output.focus();
+    output.select();
+    output.setSelectionRange(0, output.value.length);
+}
+
+function clearAll() {
+    $("#headersJson").value = "";
+    $("#parametersJson").value = "";
+
+    $("#requestContainer").innerHTML = "";
+    $("#successContainer").innerHTML = "";
+    $("#functionalContainer").innerHTML = "";
+    $("#technicalContainer").innerHTML = "";
+
+    addRequest();
+    addSuccess();
+    addFunctional();
+    addTechnical();
+
+    $("#yamlOutput").value = "";
+    $("#outputMeta").textContent = "No YAML generated yet";
+    generatedYaml = "";
+
+    $("#includeExamples").checked = true;
+    $("#includeDescriptions").checked = true;
+
+    $("#status").className = "status";
+    $("#status").textContent = "";
+}
+
+/* Initial state */
+addRequest();
+addSuccess();
+addFunctional();
+addTechnical();
+
+/* Keyboard shortcut */
+document.addEventListener("keydown", event => {
+    if (event.ctrlKey && event.key === "Enter") {
+        event.preventDefault();
+        generateSwagger();
+    }
+});
+</script>
+</body>
+</html>
